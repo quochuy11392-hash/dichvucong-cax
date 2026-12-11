@@ -1,171 +1,144 @@
-<!DOCTYPE html>  
-<html lang="vi">  
-<head>  
-  <meta charset="UTF-8" />  
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />  
-  <title>Hệ thống Quản trị - Dịch vụ công Công an xã</title>  
-  <script src="https://tailwindcss.com"></script>  
-  <link href="https://cloudflare.com" rel="stylesheet" />  
-</head>  
-<body class="bg-slate-100 font-sans text-slate-800">  
-  
-  <!-- MÀN HÌNH ĐĂNG NHẬP -->  
-  <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-red-900 via-red-800 to-amber-900 p-4">  
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">  
-      <div class="text-center mb-6">  
-        <div class="w-16 h-16 bg-red-700 text-amber-300 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl shadow">  
-          <i class="fa-solid fa-shield-halved"></i>  
-        </div>  
-        <h1 class="text-xl font-bold text-red-800 uppercase">Công an xã - Cổng Quản trị</h1>  
-        <p class="text-sm text-slate-500 mt-1">Đăng nhập hệ thống tiếp nhận & xử lý hồ sơ</p>  
-      </div>  
-      <form id="login-form" class="space-y-4">  
-        <div>  
-          <label class="block text-sm font-medium mb-1">Tên đăng nhập</label>  
-          <input type="text" id="username" required class="w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-red-600 outline-none" placeholder="Nhập tài khoản cán bộ" />  
-        </div>  
-        <div>  
-          <label class="block text-sm font-medium mb-1">Mật khẩu</label>  
-          <input type="password" id="password" required class="w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-red-600 outline-none" placeholder="••••••••" />  
-        </div>  
-        <p id="login-error" class="text-red-600 text-sm hidden"></p>  
-        <button type="submit" id="btn-login" class="w-full bg-red-700 hover:bg-red-800 text-white font-semibold py-2.5 rounded-lg transition shadow">  
-          Đăng nhập hệ thống  
-        </button>  
-      </form>  
-    </div>  
-  </div>  
-  
-  <!-- MÀN HÌNH QUẢN TRỊ CHÍNH -->  
-  <div id="dashboard-screen" class="hidden min-h-screen flex flex-col md:flex-row">  
-    <!-- Sidebar -->  
-    <aside class="w-full md:w-64 bg-red-900 text-white flex flex-col shrink-0">  
-      <div class="p-5 border-b border-red-800 flex items-center gap-3">  
-        <i class="fa-solid fa-star text-amber-400 text-2xl"></i>  
-        <div>  
-          <div class="font-bold text-sm uppercase tracking-wide">Công An Xã</div>  
-          <div id="staff-info" class="text-xs text-red-200">Cán bộ trực ban</div>  
-        </div>  
-      </div>  
-      <nav class="flex-1 p-3 space-y-1 text-sm">  
-        <button onclick="switchTab('appointments')" id="tab-appointments" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg bg-red-800 font-medium">  
-          <span><i class="fa-regular fa-calendar-check w-5"></i> Lịch hẹn làm việc</span>  
-          <span id="badge-appointments" class="bg-amber-400 text-red-950 text-xs font-bold px-2 py-0.5 rounded-full">0</span>  
-        </button>  
-        <button onclick="switchTab('reports')" id="tab-reports" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-red-800/60">  
-          <span><i class="fa-solid fa-triangle-exclamation w-5"></i> Tố giác tội phạm</span>  
-          <span id="badge-reports" class="bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">0</span>  
-        </button>  
-        <button onclick="switchTab('feedbacks')" id="tab-feedbacks" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-red-800/60">  
-          <span><i class="fa-regular fa-comments w-5"></i> Phản ánh kiến nghị</span>  
-          <span id="badge-feedbacks" class="bg-amber-400 text-red-950 text-xs font-bold px-2 py-0.5 rounded-full">0</span>  
-        </button>  
-        <button onclick="switchTab('lostFound')" id="tab-lostFound" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-red-800/60">  
-          <span><i class="fa-solid fa-magnifying-glass-location w-5"></i> Tìm đồ / Nhặt được</span>  
-          <span id="badge-lostFound" class="bg-slate-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">0</span>  
-        </button>  
-        <div class="pt-3 mt-3 border-t border-red-800 text-xs uppercase text-red-300 px-3">Danh mục & Nội dung</div>  
-        <button onclick="switchTab('cms')" id="tab-cms" class="nav-btn w-full flex items-center gap-2 px-3 py-2.5 rounded-lg hover:bg-red-800/60">  
-          <i class="fa-regular fa-newspaper w-5"></i> Tin tức / Tuyên truyền  
-        </button>  
-        <button onclick="switchTab('officers')" id="tab-officers" class="nav-btn w-full flex items-center gap-2 px-3 py-2.5 rounded-lg hover:bg-red-800/60">  
-          <i class="fa-solid fa-user-shield w-5"></i> Cảnh sát khu vực  
-        </button>  
-      </nav>  
-      <div class="p-4 border-t border-red-800">  
-        <button onclick="logout()" class="w-full py-2 bg-red-950 hover:bg-black/40 rounded-lg text-sm text-red-200 flex items-center justify-center gap-2">  
-          <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất  
-        </button>  
-      </div>  
-    </aside>  
-  
-    <!-- Nội dung chính -->  
-    <main class="flex-1 p-6 overflow-x-auto">  
-      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">  
-        <h2 id="page-title" class="text-2xl font-bold text-slate-800">Danh sách Lịch hẹn làm việc</h2>  
-        <div class="flex gap-2">  
-          <button id="btn-add-new" onclick="openCreateModal()" class="hidden bg-red-700 hover:bg-red-800 text-white px-4 py-2 rounded-lg text-sm font-medium shadow">  
-            <i class="fa-solid fa-plus mr-1"></i> Thêm mới  
-          </button>  
-          <button onclick="loadAllData()" class="bg-white border hover:bg-slate-50 px-4 py-2 rounded-lg text-sm font-medium shadow-sm">  
-            <i class="fa-solid fa-rotate-right mr-1"></i> Làm mới dữ liệu  
-          </button>  
-        </div>  
-      </div>  
-  
-      <!-- Bảng dữ liệu -->  
-      <div class="bg-white rounded-xl shadow overflow-hidden">  
-        <div id="content-area" class="p-4 overflow-x-auto">  
-          <p class="text-center py-8 text-slate-400">Đang tải dữ liệu...</p>  
-        </div>  
-      </div>  
-    </main>  
-  </div>  
-  
-  <!-- MODAL XỬ LÝ HỒ SƠ -->  
-  <div id="process-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">  
-    <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl">  
-      <h3 class="text-lg font-bold mb-4 text-red-800">Cập nhật xử lý hồ sơ</h3>  
-      <form id="process-form" class="space-y-4">  
-        <input type="hidden" id="proc-type" />  
-        <input type="hidden" id="proc-id" />  
-        <div>  
-          <label class="block text-sm font-medium mb-1">Trạng thái xử lý</label>  
-          <select id="proc-status" class="w-full border rounded-lg px-3 py-2">  
-            <option value="Chờ tiếp nhận">Chờ tiếp nhận</option>  
-            <option value="Đang xử lý">Đang xử lý</option>  
-            <option value="Đã hoàn thành">Đã hoàn thành</option>  
-            <option value="Đang hiển thị">Đang hiển thị (Tin tìm đồ)</option>  
-            <option value="Đã trao trả / Ẩn">Đã trao trả / Ẩn</option>  
-            <option value="Từ chối">Từ chối</option>  
-          </select>  
-        </div>  
-        <div id="proc-assign-wrap">  
-          <label class="block text-sm font-medium mb-1">Cán bộ thụ lý</label>  
-          <input type="text" id="proc-assigned" class="w-full border rounded-lg px-3 py-2" placeholder="Nhập tên cán bộ phụ trách..." />  
-        </div>  
-        <div id="proc-note-wrap">  
-          <label class="block text-sm font-medium mb-1">Nội dung phản hồi / Ghi chú kết quả</label>  
-          <textarea id="proc-note" rows="3" class="w-full border rounded-lg px-3 py-2" placeholder="Nhập nội dung trả lời công dân hoặc ghi chú nội bộ..."></textarea>  
-        </div>  
-        <div class="flex justify-end gap-2 pt-2">  
-          <button type="button" onclick="closeModal('process-modal')" class="px-4 py-2 border rounded-lg">Hủy</button>  
-          <button type="submit" class="px-4 py-2 bg-red-700 text-white rounded-lg font-medium">Lưu cập nhật</button>  
-        </div>  
-      </form>  
-    </div>  
-  </div>  
-  
-  <!-- MODAL THÊM BÀI VIẾT CMS -->  
-  <div id="cms-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">  
-    <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl">  
-      <h3 class="text-lg font-bold mb-4 text-red-800">Đăng tin tuyên truyền / Thủ tục</h3>  
-      <form id="cms-form" class="space-y-3">  
-        <div class="grid grid-cols-2 gap-3">  
-          <div>  
-            <label class="block text-xs font-medium mb-1">Loại nội dung</label>  
-            <select id="cms-type" class="w-full border rounded-lg px-3 py-2 text-sm">  
-              <option value="news">Tin tức - Cảnh báo</option>  
-              <option value="guide">Hướng dẫn thủ tục</option>  
-            </select>  
-          </div>  
-          <div>  
-            <label class="block text-xs font-medium mb-1">Chuyên mục</label>  
-            <input type="text" id="cms-category" class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="VD: Cư trú, PCCC, An ninh..." />  
-          </div>  
-        </div>  
-        <div>  
-          <label class="block text-xs font-medium mb-1">Tiêu đề bài viết *</label>  
-          <input type="text" id="cms-title" required class="w-full border rounded-lg px-3 py-2 text-sm" />  
-        </div>  
-        <div>  
-          <label class="block text-xs font-medium mb-1">Tóm tắt ngắn</label>  
-          <input type="text" id="cms-summary" class="w-full border rounded-lg px-3 py-2 text-sm" />  
-        </div>  
-        <div>  
-          <label class="block text-xs font-medium mb-1">Nội dung chi tiết *</label>  
-          <textarea id="cms-body" rows="4" required class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>  
-        </div>  
-        <label class="flex items-center gap-2 text-sm">  
-          <input type="checkbox" id="cms-pinned" /> Ghim bài viết lên đầu trang  
-        </label>  
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hệ thống Quản trị - Dịch vụ công Công an xã</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+body { background: #0a8420; color: #1e293b; }
+#login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #7f1d1d, #991b1b, #78350f); padding: 16px; }
+.login-box { background: #97dff1; border-radius: 16px; padding: 32px; width: 100%; max-width: 400px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); }
+.login-header { text-align: center; margin-bottom: 24px; }
+.login-logo { width: 56px; height: 56px; background: #b91c1c; color: #fcd34d; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 24px; font-weight: bold; }
+.login-header h1 { font-size: 18px; color: #991b1b; text-transform: uppercase; }
+.login-header p { font-size: 13px; color: #64748b; margin-top: 4px; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.form-control { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; }
+.form-control:focus { border-color: #b91c1c; }
+.btn-primary { width: 100%; background: #b91c1c; color: #fff; border: none; padding: 11px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px; }
+.btn-primary:hover { background: #991b1b; }
+#login-error { color: #dc2626; font-size: 13px; margin-bottom: 12px; display: none; }
+#dashboard-screen { display: none; min-height: 100vh; }
+.sidebar { width: 260px; background: #7f1d1d; color: #fff; display: flex; flex-direction: column; flex-shrink: 0; }
+.sidebar-brand { padding: 20px; border-bottom: 1px solid #991b1b; }
+.sidebar-brand h2 { font-size: 15px; text-transform: uppercase; color: #fcd34d; }
+.sidebar-brand p { font-size: 12px; color: #fecaca; margin-top: 4px; }
+.nav-list { flex: 1; padding: 12px; }
+.nav-btn { width: 100%; background: transparent; border: none; color: #fff; padding: 11px 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 13.5px; margin-bottom: 4px; text-align: left; }
+.nav-btn:hover, .nav-btn.active { background: #991b1b; font-weight: 600; }
+.nav-divider { font-size: 11px; text-transform: uppercase; color: #fca5a5; padding: 12px 12px 6px; border-top: 1px solid #991b1b; margin-top: 8px; }
+.count-pill { background: #fbbf24; color: #451a03; font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 12px; }
+.sidebar-footer { padding: 16px; border-top: 1px solid #991b1b; }
+.btn-logout { width: 100%; padding: 9px; background: #450a0a; color: #fecaca; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; }
+.main-area { flex: 1; padding: 24px; overflow-x: auto; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+.topbar h2 { font-size: 20px; color: #0f172a; }
+.btn-sm { padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid #cbd5e1; background: #fff; }
+.btn-sm-red { background: #b91c1c; color: #fff; border: none; display: none; }
+.card { background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.data-table th { background: #f8fafc; text-align: left; padding: 12px; border-bottom: 1px solid #e2e8f0; color: #475569; }
+.data-table td { padding: 12px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+.data-table small { color: #64748b; }
+.empty-msg { text-align: center; padding: 40px; color: #94a3b8; }
+.badge { padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; background: #e2e8f0; }
+.badge-warn { background: #fef3c7; color: #92400e; }
+.badge-danger { background: #fee2e2; color: #991b1b; }
+.badge-info { background: #dbeafe; color: #1e40af; }
+.btn-link { background: none; border: none; color: #2563eb; font-weight: 600; cursor: pointer; text-decoration: underline; font-size: 13px; }
+.btn-danger-link { background: none; border: none; color: #dc2626; font-weight: 600; cursor: pointer; text-decoration: underline; font-size: 13px; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+.modal-box { background: #fff; border-radius: 12px; width: 100%; max-width: 480px; padding: 24px; }
+.modal-box h3 { color: #991b1b; margin-bottom: 16px; font-size: 17px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+@media (max-width: 768px) { #dashboard-screen { flex-direction: column; } .sidebar { width: 100%; } }
+</style>
+</head>
+<body>
+<div id="login-screen">
+<div class="login-box">
+<div class="login-header">
+<div class="login-logo">★</div>
+<h1>Công an xã - Cổng Quản trị</h1>
+<p>Hệ thống tiếp nhận & xử lý dịch vụ công</p>
+</div>
+<form id="login-form">
+<div class="form-group">
+<label>Tên đăng nhập</label>
+<input type="text" id="username" required class="form-control" placeholder="Nhập tài khoản cán bộ" />
+</div>
+<div class="form-group">
+<label>Mật khẩu</label>
+<input type="password" id="password" required class="form-control" placeholder="••••••••" />
+</div>
+<p id="login-error"></p>
+<button type="submit" id="btn-login" class="btn-primary">Đăng nhập hệ thống</button>
+</form>
+</div>
+</div>
+
+<div id="dashboard-screen">
+<aside class="sidebar">
+<div class="sidebar-brand">
+<h2>★ Công An Xã</h2>
+<p id="staff-info">Cán bộ trực ban</p>
+</div>
+<div class="nav-list">
+<button onclick="switchTab('appointments')" id="tab-appointments" class="nav-btn active"><span>Lịch hẹn làm việc</span><span id="badge-appointments" class="count-pill">0</span></button>
+<button onclick="switchTab('reports')" id="tab-reports" class="nav-btn"><span>Tố giác tội phạm</span><span id="badge-reports" class="count-pill">0</span></button>
+<button onclick="switchTab('feedbacks')" id="tab-feedbacks" class="nav-btn"><span>Phản ánh kiến nghị</span><span id="badge-feedbacks" class="count-pill">0</span></button>
+<button onclick="switchTab('lostFound')" id="tab-lostFound" class="nav-btn"><span>Tìm đồ / Nhặt được</span><span id="badge-lostFound" class="count-pill">0</span></button>
+<div class="nav-divider">Danh mục & Nội dung</div>
+<button onclick="switchTab('cms')" id="tab-cms" class="nav-btn"><span>Tin tức / Tuyên truyền</span></button>
+<button onclick="switchTab('officers')" id="tab-officers" class="nav-btn"><span>Cảnh sát khu vực</span></button>
+</div>
+<div class="sidebar-footer"><button onclick="logout()" class="btn-logout">Đăng xuất</button></div>
+</aside>
+
+<main class="main-area">
+<div class="topbar">
+<h2 id="page-title">Danh sách Lịch hẹn làm việc</h2>
+<div>
+<button id="btn-add-new" onclick="openCreateModal()" class="btn-sm btn-sm-red">+ Thêm mới</button>
+<button onclick="loadAllData()" class="btn-sm">Làm mới dữ liệu</button>
+</div>
+</div>
+<div class="card" id="content-area"><p class="empty-msg">Đang tải dữ liệu...</p></div>
+</main>
+</div>
+
+<div id="process-modal" class="modal-backdrop">
+<div class="modal-box">
+<h3>Cập nhật xử lý hồ sơ</h3>
+<form id="process-form">
+<input type="hidden" id="proc-type" /><input type="hidden" id="proc-id" />
+<div class="form-group">
+<label>Trạng thái xử lý</label>
+<select id="proc-status" class="form-control">
+<option value="Chờ tiếp nhận">Chờ tiếp nhận</option>
+<option value="Đang xử lý">Đang xử lý</option>
+<option value="Đã hoàn thành">Đã hoàn thành</option>
+<option value="Đang hiển thị">Đang hiển thị (Tin tìm đồ)</option>
+<option value="Đã trao trả / Ẩn">Đã trao trả / Ẩn</option>
+<option value="Từ chối">Từ chối</option>
+</select>
+</div>
+<div class="form-group" id="proc-assign-wrap"><label>Cán bộ thụ lý</label><input type="text" id="proc-assigned" class="form-control" /></div>
+<div class="form-group" id="proc-note-wrap"><label>Nội dung phản hồi / Ghi chú</label><textarea id="proc-note" rows="3" class="form-control"></textarea></div>
+<div class="modal-actions">
+<button type="button" onclick="closeModal('process-modal')" class="btn-sm">Hủy</button>
+<button type="submit" class="btn-sm" style="background:#b91c1c;color:#fff;border:none;">Lưu cập nhật</button>
+</div>
+</form>
+</div>
+</div>
+
+<div id="cms-modal" class="modal-backdrop">
+<div class="modal-box">
+<h3>Đăng tin tuyên truyền / Thủ tục</h3>
+<form id="cms-form">
+<div class="form-group"><label>Loại nội dung</label><select id="cms-type" class="form-control"><option value="news">Tin tức - Cảnh báo</option><option value="guide">Hướng dẫn thủ tục</option></select></div>
+<div class="form-group"><label>Chuyên mục</label><input type="text" id="cms-category" class="form-control" /></div>
+<div class="form-group"><label>Tiêu đề *</label><input type="text" id="cms-title" required class="form-control" /></div>
