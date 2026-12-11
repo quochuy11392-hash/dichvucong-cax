@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.zmp-cache/
+.zmp-temp/
+.env
+.env.local
+*.log
