@@ -232,3 +232,13 @@ method: 'POST',
 headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
 body: JSON.stringify({
 rank: document.getElementById('off-rank').value,
+full_name: document.getElementById('off-name').value,
+village: document.getElementById('off-village').value,
+phone: document.getElementById('off-phone').value,
+duties: document.getElementById('off-duties').value
+})
+});
+e.target.reset();
+closeModal('officer-modal');
+loadAllData();
+});
