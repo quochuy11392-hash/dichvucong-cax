@@ -1,0 +1,171 @@
+<!DOCTYPE html>  
+<html lang="vi">  
+<head>  
+  <meta charset="UTF-8" />  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />  
+  <title>Hệ thống Quản trị - Dịch vụ công Công an xã</title>  
+  <script src="https://tailwindcss.com"></script>  
+  <link href="https://cloudflare.com" rel="stylesheet" />  
+</head>  
+<body class="bg-slate-100 font-sans text-slate-800">  
+  
+  <!-- MÀN HÌNH ĐĂNG NHẬP -->  
+  <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-red-900 via-red-800 to-amber-900 p-4">  
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">  
+      <div class="text-center mb-6">  
+        <div class="w-16 h-16 bg-red-700 text-amber-300 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl shadow">  
+          <i class="fa-solid fa-shield-halved"></i>  
+        </div>  
+        <h1 class="text-xl font-bold text-red-800 uppercase">Công an xã - Cổng Quản trị</h1>  
+        <p class="text-sm text-slate-500 mt-1">Đăng nhập hệ thống tiếp nhận & xử lý hồ sơ</p>  
+      </div>  
+      <form id="login-form" class="space-y-4">  
+        <div>  
+          <label class="block text-sm font-medium mb-1">Tên đăng nhập</label>  
+          <input type="text" id="username" required class="w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-red-600 outline-none" placeholder="Nhập tài khoản cán bộ" />  
+        </div>  
+        <div>  
+          <label class="block text-sm font-medium mb-1">Mật khẩu</label>  
+          <input type="password" id="password" required class="w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-red-600 outline-none" placeholder="••••••••" />  
+        </div>  
+        <p id="login-error" class="text-red-600 text-sm hidden"></p>  
+        <button type="submit" id="btn-login" class="w-full bg-red-700 hover:bg-red-800 text-white font-semibold py-2.5 rounded-lg transition shadow">  
+          Đăng nhập hệ thống  
+        </button>  
+      </form>  
+    </div>  
+  </div>  
+  
+  <!-- MÀN HÌNH QUẢN TRỊ CHÍNH -->  
+  <div id="dashboard-screen" class="hidden min-h-screen flex flex-col md:flex-row">  
+    <!-- Sidebar -->  
+    <aside class="w-full md:w-64 bg-red-900 text-white flex flex-col shrink-0">  
+      <div class="p-5 border-b border-red-800 flex items-center gap-3">  
+        <i class="fa-solid fa-star text-amber-400 text-2xl"></i>  
+        <div>  
+          <div class="font-bold text-sm uppercase tracking-wide">Công An Xã</div>  
+          <div id="staff-info" class="text-xs text-red-200">Cán bộ trực ban</div>  
+        </div>  
+      </div>  
+      <nav class="flex-1 p-3 space-y-1 text-sm">  
+        <button onclick="switchTab('appointments')" id="tab-appointments" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg bg-red-800 font-medium">  
+          <span><i class="fa-regular fa-calendar-check w-5"></i> Lịch hẹn làm việc</span>  
+          <span id="badge-appointments" class="bg-amber-400 text-red-950 text-xs font-bold px-2 py-0.5 rounded-full">0</span>  
+        </button>  
+        <button onclick="switchTab('reports')" id="tab-reports" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-red-800/60">  
+          <span><i class="fa-solid fa-triangle-exclamation w-5"></i> Tố giác tội phạm</span>  
+          <span id="badge-reports" class="bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">0</span>  
+        </button>  
+        <button onclick="switchTab('feedbacks')" id="tab-feedbacks" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-red-800/60">  
+          <span><i class="fa-regular fa-comments w-5"></i> Phản ánh kiến nghị</span>  
+          <span id="badge-feedbacks" class="bg-amber-400 text-red-950 text-xs font-bold px-2 py-0.5 rounded-full">0</span>  
+        </button>  
+        <button onclick="switchTab('lostFound')" id="tab-lostFound" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-red-800/60">  
+          <span><i class="fa-solid fa-magnifying-glass-location w-5"></i> Tìm đồ / Nhặt được</span>  
+          <span id="badge-lostFound" class="bg-slate-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">0</span>  
+        </button>  
+        <div class="pt-3 mt-3 border-t border-red-800 text-xs uppercase text-red-300 px-3">Danh mục & Nội dung</div>  
+        <button onclick="switchTab('cms')" id="tab-cms" class="nav-btn w-full flex items-center gap-2 px-3 py-2.5 rounded-lg hover:bg-red-800/60">  
+          <i class="fa-regular fa-newspaper w-5"></i> Tin tức / Tuyên truyền  
+        </button>  
+        <button onclick="switchTab('officers')" id="tab-officers" class="nav-btn w-full flex items-center gap-2 px-3 py-2.5 rounded-lg hover:bg-red-800/60">  
+          <i class="fa-solid fa-user-shield w-5"></i> Cảnh sát khu vực  
+        </button>  
+      </nav>  
+      <div class="p-4 border-t border-red-800">  
+        <button onclick="logout()" class="w-full py-2 bg-red-950 hover:bg-black/40 rounded-lg text-sm text-red-200 flex items-center justify-center gap-2">  
+          <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất  
+        </button>  
+      </div>  
+    </aside>  
+  
+    <!-- Nội dung chính -->  
+    <main class="flex-1 p-6 overflow-x-auto">  
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">  
+        <h2 id="page-title" class="text-2xl font-bold text-slate-800">Danh sách Lịch hẹn làm việc</h2>  
+        <div class="flex gap-2">  
+          <button id="btn-add-new" onclick="openCreateModal()" class="hidden bg-red-700 hover:bg-red-800 text-white px-4 py-2 rounded-lg text-sm font-medium shadow">  
+            <i class="fa-solid fa-plus mr-1"></i> Thêm mới  
+          </button>  
+          <button onclick="loadAllData()" class="bg-white border hover:bg-slate-50 px-4 py-2 rounded-lg text-sm font-medium shadow-sm">  
+            <i class="fa-solid fa-rotate-right mr-1"></i> Làm mới dữ liệu  
+          </button>  
+        </div>  
+      </div>  
+  
+      <!-- Bảng dữ liệu -->  
+      <div class="bg-white rounded-xl shadow overflow-hidden">  
+        <div id="content-area" class="p-4 overflow-x-auto">  
+          <p class="text-center py-8 text-slate-400">Đang tải dữ liệu...</p>  
+        </div>  
+      </div>  
+    </main>  
+  </div>  
+  
+  <!-- MODAL XỬ LÝ HỒ SƠ -->  
+  <div id="process-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">  
+    <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl">  
+      <h3 class="text-lg font-bold mb-4 text-red-800">Cập nhật xử lý hồ sơ</h3>  
+      <form id="process-form" class="space-y-4">  
+        <input type="hidden" id="proc-type" />  
+        <input type="hidden" id="proc-id" />  
+        <div>  
+          <label class="block text-sm font-medium mb-1">Trạng thái xử lý</label>  
+          <select id="proc-status" class="w-full border rounded-lg px-3 py-2">  
+            <option value="Chờ tiếp nhận">Chờ tiếp nhận</option>  
+            <option value="Đang xử lý">Đang xử lý</option>  
+            <option value="Đã hoàn thành">Đã hoàn thành</option>  
+            <option value="Đang hiển thị">Đang hiển thị (Tin tìm đồ)</option>  
+            <option value="Đã trao trả / Ẩn">Đã trao trả / Ẩn</option>  
+            <option value="Từ chối">Từ chối</option>  
+          </select>  
+        </div>  
+        <div id="proc-assign-wrap">  
+          <label class="block text-sm font-medium mb-1">Cán bộ thụ lý</label>  
+          <input type="text" id="proc-assigned" class="w-full border rounded-lg px-3 py-2" placeholder="Nhập tên cán bộ phụ trách..." />  
+        </div>  
+        <div id="proc-note-wrap">  
+          <label class="block text-sm font-medium mb-1">Nội dung phản hồi / Ghi chú kết quả</label>  
+          <textarea id="proc-note" rows="3" class="w-full border rounded-lg px-3 py-2" placeholder="Nhập nội dung trả lời công dân hoặc ghi chú nội bộ..."></textarea>  
+        </div>  
+        <div class="flex justify-end gap-2 pt-2">  
+          <button type="button" onclick="closeModal('process-modal')" class="px-4 py-2 border rounded-lg">Hủy</button>  
+          <button type="submit" class="px-4 py-2 bg-red-700 text-white rounded-lg font-medium">Lưu cập nhật</button>  
+        </div>  
+      </form>  
+    </div>  
+  </div>  
+  
+  <!-- MODAL THÊM BÀI VIẾT CMS -->  
+  <div id="cms-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">  
+    <div class="bg-white rounded-xl max-w-lg w-full p-6 shadow-xl">  
+      <h3 class="text-lg font-bold mb-4 text-red-800">Đăng tin tuyên truyền / Thủ tục</h3>  
+      <form id="cms-form" class="space-y-3">  
+        <div class="grid grid-cols-2 gap-3">  
+          <div>  
+            <label class="block text-xs font-medium mb-1">Loại nội dung</label>  
+            <select id="cms-type" class="w-full border rounded-lg px-3 py-2 text-sm">  
+              <option value="news">Tin tức - Cảnh báo</option>  
+              <option value="guide">Hướng dẫn thủ tục</option>  
+            </select>  
+          </div>  
+          <div>  
+            <label class="block text-xs font-medium mb-1">Chuyên mục</label>  
+            <input type="text" id="cms-category" class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="VD: Cư trú, PCCC, An ninh..." />  
+          </div>  
+        </div>  
+        <div>  
+          <label class="block text-xs font-medium mb-1">Tiêu đề bài viết *</label>  
+          <input type="text" id="cms-title" required class="w-full border rounded-lg px-3 py-2 text-sm" />  
+        </div>  
+        <div>  
+          <label class="block text-xs font-medium mb-1">Tóm tắt ngắn</label>  
+          <input type="text" id="cms-summary" class="w-full border rounded-lg px-3 py-2 text-sm" />  
+        </div>  
+        <div>  
+          <label class="block text-xs font-medium mb-1">Nội dung chi tiết *</label>  
+          <textarea id="cms-body" rows="4" required class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>  
+        </div>  
+        <label class="flex items-center gap-2 text-sm">  
+          <input type="checkbox" id="cms-pinned" /> Ghim bài viết lên đầu trang  
+        </label>  
