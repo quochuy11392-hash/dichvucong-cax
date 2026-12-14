@@ -1,0 +1,23 @@
+{
+  "app": {
+    "title": "Dịch vụ công Công an xã",
+    "headerColor": "#991b1b",
+    "textColor": "white",
+    "statusBarColor": "#7f1d1d",
+    "leftButton": "back",
+    "statusBar": "normal",
+    "actionBarHidden": false,
+    "hideAndroidBottomNavigationBar": false,
+    "hideIOSSafeAreaBottom": false
+  },
+  "debug": false,
+  "pages": [
+    "src/pages/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#991b1b",
+    "navigationBarTitleText": "Dịch vụ công Công an xã",
+    "navigationBarTextStyle": "white"
+  }
+}

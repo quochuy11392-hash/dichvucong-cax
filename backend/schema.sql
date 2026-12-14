@@ -110,4 +110,7 @@ created_at TIMESTAMPTZ DEFAULT NOW()
 
 -- Tạo sẵn tài khoản Admin (Tài khoản: admin | Mật khẩu: 123456)
 INSERT INTO public.staff_users (username, password_hash, full_name, rank, team, role)
-VALUES ('admin', crypt('123456', gen_salt('bf')), 'Quản trị viên Hệ thống', 'Đại úy', 'Tổng hợp', 'admin');
+VALUES ('admin', crypt('123456', gen_salt('bf')), 'Quản trị viên Hệ thống', 'Đại úy', 'Tổng hợp', 'admin')
+VALUES ('admin', '$2a$10$BRjIcr7vCBbfVlHkBuvAFu8vHhlBmsA8jTGdr0naTogl2qDpld2Rm', 'Quản trị viên Hệ thống', 'Đại úy', 'Tổng hợp', 'admin')
+ON CONFLICT (username)
+DO UPDATE SET password_hash = EXCLUDED.password_hash;
